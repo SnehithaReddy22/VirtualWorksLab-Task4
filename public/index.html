@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Generator with History</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #FFDE4D; /* Vibrant Yellow background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #FFFFFF; /* Clean White container */
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .quote-box {
+            background-color: #FFFCEB; /* Soft light yellow tint for distinction */
+            border-left: 5px solid #FFDE4D;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #quote-text {
+            font-size: 1.25rem;
+            font-style: italic;
+            color: #222;
+            line-height: 1.5;
+        }
+
+        #quote-author {
+            text-align: right;
+            font-weight: bold;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 35px;
+        }
+
+        button {
+            background-color: #FFDE4D;
+            color: #222;
+            border: 2px solid #222;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #222;
+            color: #FFF;
+        }
+
+        .history-section {
+            border-top: 2px solid #F0F0F0;
+            padding-top: 25px;
+        }
+
+        .history-section h2 {
+            font-size: 1.25rem;
+            color: #444;
+            margin-bottom: 15px;
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .history-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #F5F5F5;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .history-item span {
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Quote Generator</h1>
+        
+        <div class="quote-box">
+            <p id="quote-text">Click the button below to fetch an inspiring quote!</p>
+            <p id="quote-author"></p>
+        </div>
+
+        <div class="btn-container">
+            <button id="get-quote-btn">Generate Quote</button>
+        </div>
+
+        <div class="history-section">
+            <h2>Recent History</h2>
+            <ul id="history-list" class="history-list">
+                </ul>
+        </div>
+    </div>
+
+    <script>
+        const quoteText = document.getElementById('quote-text');
+        const quoteAuthor = document.getElementById('quote-author');
+        const getQuoteBtn = document.getElementById('get-quote-btn');
+        const historyList = document.getElementById('history-list');
+
+        // Fetch a new quote from the server backend
+        async function getNewQuote() {
+            quoteText.innerText = "Loading a fresh quote...";
+            quoteAuthor.innerText = "";
+            
+            try {
+                const response = await fetch('/api/quote/random');
+                const data = await response.json();
+                
+                quoteText.innerText = `"${data.text}"`;
+                quoteAuthor.innerText = `- ${data.author}`;
+                
+                // Refresh history view instantly
+                updateHistoryList();
+            } catch (error) {
+                quoteText.innerText = "Oops! Something went wrong.";
+            }
+        }
+
+        // Fetch and render the entire database history log
+        async function updateHistoryList() {
+            try {
+                const response = await fetch('/api/quote/history');
+                const history = await response.json();
+                
+                historyList.innerHTML = history.length === 0 
+                    ? '<li class="history-item" style="color:#999;">No history recorded yet.</li>' 
+                    : '';
+
+                history.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'history-item';
+                    li.innerHTML = `"${item.text}" <span>— ${item.author}</span>`;
+                    historyList.appendChild(li);
+                });
+            } catch (error) {
+                console.error("Error loading history:", error);
+            }
+        }
+
+        // Event listeners
+        getQuoteBtn.addEventListener('click', getNewQuote);
+        
+        // Load initial data on startup
+        updateHistoryList();
+    </script>
+</body>
+</html>
